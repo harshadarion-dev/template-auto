@@ -1,8 +1,8 @@
 {
   "template_name": "4",
-  "processed_at": "2026-04-27T15:45:08",
+  "processed_at": "2026-04-27T16:20:42",
   "pages_processed": 12,
-  "pages_modified": 12,
+  "pages_modified": 0,
   "detected_brands": [
     "Archetype · Solara",
     "Horizon Dream Home",
@@ -23,13 +23,6 @@
   ],
   "detected_emails": [],
   "detected_phones": [],
-  "placeholder_mappings": [
-    {
-      "original": "{{title}}",
-      "placeholder": "{{logo_text}}",
-      "label": "logo_auto",
-      "count": 61
-    }
-  ],
+  "placeholder_mappings": [],
   "errors": []
 }

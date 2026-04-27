@@ -103,64 +103,27 @@ def inject_page(html_path: Path, client_data: dict) -> bool:
 
     html = original
 
-    # ── Steps 3–4: Brand names and slogans (full document, longest first) ──
-    title   = client_data.get("title",   "")
-    details = client_data.get("details", "")
-    address = client_data.get("address", "")
-    location = client_data.get("location", "")
-    contact = client_data.get("contact", "")
-    email   = client_data.get("email",   "")
-    logo_text = client_data.get("logo_text") or title
-
-    for brand in sorted(BANNED_BRANDS, key=len, reverse=True):
-        if brand.lower() in html.lower():
-            html = re.sub(re.escape(brand), title, html, flags=re.IGNORECASE)
-
-    for slogan in INDUSTRY_SLOGANS:
-        if slogan.lower() in html.lower():
-            html = re.sub(re.escape(slogan), details, html, flags=re.IGNORECASE)
-
-    # ── Step 5: Demo address fragments ────────────────────────────────────
-    if address:
-        for demo_addr in sorted(DEMO_ADDRESSES, key=len, reverse=True):
-            if demo_addr.lower() in html.lower():
-                html = re.sub(re.escape(demo_addr), address, html, flags=re.IGNORECASE)
-        if location and "New York" in html:
-            html = html.replace("New York", location)
-
-    # ── Step 6: Email replacement ─────────────────────────────────────────
-    # Replace only in TEXT nodes and mailto: hrefs, skip src="..." data="..."
-    if email:
-        # Replace mailto: href values
-        html = re.sub(
-            r'(href=["\']mailto:)[^"\']+(["\'])',
-            lambda m: f'{m.group(1)}{email}{m.group(2)}',
-            html, flags=re.IGNORECASE
-        )
-        # Replace visible email text (not inside tag attributes)
-        html = _replace_in_text_only(html, _EMAIL_RE, email)
-
-    # ── Step 7: Phone replacement ─────────────────────────────────────────
-    # Only replace in text nodes + tel: hrefs, never in src/data attributes
-    if contact:
-        # Replace tel: href values
-        clean_contact = re.sub(r'[^+0-9]', '', contact)
-        html = re.sub(
-            r'(href=["\']tel:)[^"\']+(["\'])',
-            lambda m: f'{m.group(1)}{clean_contact}{m.group(2)}',
-            html, flags=re.IGNORECASE
-        )
-        # Replace visible phone text (text nodes only)
-        html = _replace_phones_in_text(html, contact)
-
-    # ── Step 8: {{placeholder}} token fallback ────────────────────────────
+    # ── Step 1: {{placeholder}} token replacements ────────────────────────────
+    # Now that preprocessor.py does safe standardization into {{tokens}},
+    # we just need to do clean, fast string replaces!
     for key in PLACEHOLDER_KEYS:
         token = "{{" + key + "}}"
         if token in html:
-            html = html.replace(token, str(client_data.get(key, "")))
+            # Fallback to empty string if missing, or use actual value
+            val = str(client_data.get(key) or "")
+            html = html.replace(token, val)
+     
+    # For keys not explicitly in PLACEHOLDER_KEYS, let's also support dynamic
+    for key, val in client_data.items():
+        token = "{{" + key + "}}"
+        if val and token in html:
+            html = html.replace(token, str(val))
 
-    # ── Step 9: Semantic title/meta (safe attribute-only updates) ─────────
+    # ── Step 8: Semantic title/meta (safe attribute-only updates) ─────────
     # These are safe because we only target specific tag patterns
+    title = str(client_data.get("title") or "")
+    details = str(client_data.get("details") or "")
+    
     if title:
         html = re.sub(r'(<title[^>]*>)[^<]*(</title>)', rf'\g<1>{title}\g<2>', html, flags=re.IGNORECASE)
     if details:

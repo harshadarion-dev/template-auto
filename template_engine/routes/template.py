@@ -211,13 +211,8 @@ def serve_generated_asset(client_id: int, file_path: str):
     no_cache = {"Cache-Control": "no-store, no-cache, must-revalidate"}
 
     if suffix == ".html":
-        # Inject base href into sub-pages too so their relative links resolve
+        # Do not inject base_tag here. Browsers handle native relative resolution inside sub-directories.
         html = target_file.read_text(encoding="utf-8")
-        base_tag = f'<base href="/site/{client_id}/">'
-        if "<head>" in html:
-            html = html.replace("<head>", f"<head>\n    {base_tag}", 1)
-        elif "<HEAD>" in html:
-            html = html.replace("<HEAD>", f"<HEAD>\n    {base_tag}", 1)
         return HTMLResponse(content=html, headers=no_cache)
 
     return FileResponse(path=str(target_file), media_type=media)
