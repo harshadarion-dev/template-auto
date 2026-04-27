@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+jinja2
+python-multipart
+aiofiles
+psycopg2-binary
+beautifulsoup4
+lxml

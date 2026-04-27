@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <title>Preview – {{ client.title }} – Template Engine</title>
+    <meta name="description" content="Preview your personalized generated website." />
+    <link rel="stylesheet" href="/static/css/style.css" />
+    <style>
+        .preview-outer {
+            background: var(--clr-surface);
+            border: 1px solid var(--clr-border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .browser-bar {
+            background: var(--clr-card);
+            border-bottom: 1px solid var(--clr-border);
+            padding: .6rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+        }
+
+        .browser-dots span {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 4px;
+        }
+
+        .dot-red {
+            background: #ef4444;
+        }
+
+        .dot-yellow {
+            background: #eab308;
+        }
+
+        .dot-green {
+            background: #22c55e;
+        }
+
+        .browser-url {
+            flex: 1;
+            background: var(--clr-surface);
+            border: 1px solid var(--clr-border);
+            border-radius: 6px;
+            padding: .25rem .75rem;
+            font-size: .78rem;
+            color: var(--clr-muted);
+        }
+
+        .client-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: .75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (min-width: 540px) {
+            .client-meta {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .meta-item {
+            background: var(--clr-card);
+            border: 1px solid var(--clr-border);
+            border-radius: var(--radius-sm);
+            padding: .75rem;
+        }
+
+        .meta-item .meta-label {
+            font-size: .7rem;
+            color: var(--clr-muted);
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            margin-bottom: .25rem;
+        }
+
+        .meta-item .meta-value {
+            font-size: .88rem;
+            font-weight: 500;
+            word-break: break-word;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo-icon">⚡</div>
+        <div>
+            <div class="logo-text">Template Engine</div>
+            <div class="logo-sub">Step 3 of 3 – Preview</div>
+        </div>
+    </header>
+
+    <main class="container" style="padding-top:1.5rem; padding-bottom:2rem;">
+
+        <!-- Steps -->
+        <div class="steps">
+            <div class="step done">
+                <div class="step-dot">✓</div>
+                <div class="step-label">Your Info</div>
+            </div>
+            <div class="step done">
+                <div class="step-dot">✓</div>
+                <div class="step-label">Pick Template</div>
+            </div>
+            <div class="step active">
+                <div class="step-dot">3</div>
+                <div class="step-label">Preview</div>
+            </div>
+        </div>
+
+        <div class="page-hero" style="padding-top:0;">
+            <h1>Your website is ready! 🎉</h1>
+            <p>Preview your personalized website below.</p>
+        </div>
+
+        <!-- Top Bar -->
+        <div class="preview-bar">
+            <div class="info">
+                <strong style="font-size:.95rem;">{{ client.title }}</strong>
+                <span class="badge badge-ready"><span class="badge-dot"></span>{{ client.status }}</span>
+                <span style="font-size:.78rem; color:var(--clr-muted);">Template: <strong>{{ template_name
+                        }}</strong></span>
+                <span style="font-size:.78rem; color:var(--clr-muted);">ID: #{{ client.id }}</span>
+            </div>
+            <div class="actions">
+                <a href="/site/{{ client.id }}/index.html" target="_blank" class="btn btn-success">
+                    🌐 Open Full Site
+                </a>
+                <a href="/download/{{ client.id }}" class="btn btn-outline" download>
+                    ⬇ Download ZIP
+                </a>
+                <a href="/" class="btn btn-outline">+ New Client</a>
+            </div>
+        </div>
+
+        <!-- Client Meta -->
+        <div class="client-meta">
+            <div class="meta-item">
+                <div class="meta-label">Title</div>
+                <div class="meta-value">{{ client.title }}</div>
+            </div>
+            <div class="meta-item">
+                <div class="meta-label">Contact</div>
+                <div class="meta-value">{{ client.contact }}</div>
+            </div>
+            <div class="meta-item">
+                <div class="meta-label">Address</div>
+                <div class="meta-value">{{ client.address }}</div>
+            </div>
+            <div class="meta-item">
+                <div class="meta-label">Status</div>
+                <div class="meta-value">{{ client.status }}</div>
+            </div>
+        </div>
+
+        <!-- Browser-chrome iframe -->
+        <div class="preview-outer">
+            <div class="browser-bar">
+                <div class="browser-dots">
+                    <span class="dot-red"></span>
+                    <span class="dot-yellow"></span>
+                    <span class="dot-green"></span>
+                </div>
+                <div class="browser-url">localhost:8000/generated/{{ client.id }}</div>
+            </div>
+            <iframe class="preview-frame" src="{{ preview_src }}" title="Generated website preview"
+                loading="lazy"></iframe>
+        </div>
+
+        <a href="/select/{{ client.id }}" class="btn btn-outline" style="margin-bottom:1rem;">
+            ← Change Template
+        </a>
+
+    </main>
+
+    <footer>
+        Built with <span>♥</span> · Template Modification Engine v1.0
+    </footer>
+
+</body>
+
+</html>
